@@ -19,8 +19,8 @@ target_include_directories(${PROJECT_NAME} PUBLIC include/)
 find_package(OpenGL REQUIRED)
 target_link_libraries(${PROJECT_NAME} PRIVATE OpenGL::GL)
 
-find_package(FreeGLUT CONFIG REQUIRED)
-target_link_libraries(${PROJECT_NAME} PRIVATE FreeGLUT::freeglut)
+find_package(GLEW REQUIRED)
+target_link_libraries(${PROJECT_NAME} PRIVATE GLEW::GLEW)
 
 find_package(glfw3 REQUIRED)
 target_link_libraries(${PROJECT_NAME} PRIVATE glfw)
