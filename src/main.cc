@@ -10,27 +10,27 @@ const unsigned int SCREEN_HEIGHT = 600;
 const int          SCREEN_X_POS  = 0;
 const int          SCREEN_Y_POS  = 0;
 
-unsigned int VBO, VAO;
+// unsigned int VBO, VAO;
 // unsigned int shaderProgram;
 
-const char* vertexShaderSource   = "#version 330 core\n"
-                                   "layout (location = 0) in vec3 aPos;\n"
-                                   "void main()\n"
-                                   "{\n"
-                                   "   gl_Position = vec4(aPos.x, aPos.y, aPos.z, 1.0);\n"
-                                   "}\0";
-const char* fragmentShaderSource = "#version 330 core\n"
-                                   "out vec4 FragColor;\n"
-                                   "void main()\n"
-                                   "{\n"
-                                   "   FragColor = vec4(1.0f, 0.5f, 0.2f, 1.0f);\n"
-                                   "}\n\0";
+const char* const vertexShaderSource   = "#version 330 core\n"
+                                         "layout (location = 0) in vec3 aPos;\n"
+                                         "void main()\n"
+                                         "{\n"
+                                         "   gl_Position = vec4(aPos.x, aPos.y, aPos.z, 1.0);\n"
+                                         "}\0";
+const char* const fragmentShaderSource = "#version 330 core\n"
+                                         "out vec4 FragColor;\n"
+                                         "void main()\n"
+                                         "{\n"
+                                         "   FragColor = vec4(1.0f, 0.5f, 0.2f, 1.0f);\n"
+                                         "}\n\0";
 
 // callback function declarations
 void framebuffer_size_callback(GLFWwindow* window, int width, int height);
 void processInput(GLFWwindow* window);
 
-static void render(const unsigned int& shaderProgram) {
+static void render(const unsigned int& shaderProgram, unsigned int& VAO) {
   glClearColor(0.2f, 0.3f, 0.3f, 1.0f);
   glClear(GL_COLOR_BUFFER_BIT);
 
@@ -43,7 +43,7 @@ static void render(const unsigned int& shaderProgram) {
   // glBindVertexArray(0); // no need to unbind it every time
 }
 
-static void createVertexBuffer() {
+static void createVertexBuffer(unsigned int& VBO, unsigned int& VAO) {
   // set up vertex data (and buffer(s)) and configure vertex attributes
   const unsigned int             numVertices = 9;
   std::array<float, numVertices> vertices    = {
@@ -160,8 +160,9 @@ auto main() -> int {
   glDeleteShader(vertexShader);
   glDeleteShader(fragmentShader);
 
-  // unsigned int VBO, VAO;
-  createVertexBuffer();
+  unsigned int VBO;
+  unsigned int VAO;
+  createVertexBuffer(VBO, VAO);
 
   // render loop
   // -----------
@@ -171,7 +172,7 @@ auto main() -> int {
     processInput(window);
 
     // render
-    render(shaderProgram);
+    render(shaderProgram, VAO);
 
     // glfw: swap buffers and poll IO events (keys pressed/released, mouse moved
     glfwSwapBuffers(window);
