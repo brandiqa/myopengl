@@ -2,6 +2,7 @@
 #include <GLFW/glfw3.h>
 #include <array>
 #include <cstdlib>
+#include <cstring>
 #include <iostream>
 
 // settings
@@ -28,7 +29,7 @@ void framebuffer_size_callback(GLFWwindow* window, int width, int height);
 void processInput(GLFWwindow* window);
 
 static void render(const unsigned int& shaderProgram, unsigned int& VAO) {
-  glClearColor(0.2f, 0.3f, 0.3f, 1.0f);
+  glClearColor(0.2F, 0.3F, 0.3F, 1.0F);
   glClear(GL_COLOR_BUFFER_BIT);
 
   // draw our first triangle
@@ -44,9 +45,9 @@ static void createVertexBuffer(unsigned int& VBO, unsigned int& VAO) {
   // set up vertex data (and buffer(s)) and configure vertex attributes
   const unsigned int             numVertices = 9;
   std::array<float, numVertices> vertices    = {
-      -0.5f, -0.5f, 0.0f, // left
-      0.5f,  -0.5f, 0.0f, // right
-      0.0f,  0.5f,  0.0f  // top
+      -0.5F, -0.5F, 0.0F, // left
+      0.5F,  -0.5F, 0.0F, // right
+      0.0F,  0.5F,  0.0F  // top
   };
 
   // unsigned int VBO, VAO;
@@ -77,40 +78,67 @@ static void createVertexBuffer(unsigned int& VBO, unsigned int& VAO) {
   // glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
 }
 
-static void compileShaders(const unsigned int& shaderProgram) {
-  // vertex shader
-  unsigned int vertexShader = glCreateShader(GL_VERTEX_SHADER);
-  glShaderSource(vertexShader, 1, &vertexShaderSource, NULL);
-  glCompileShader(vertexShader);
-  // check for shader compile errors
-  int  success;
-  char infoLog[512];
-  glGetShaderiv(vertexShader, GL_COMPILE_STATUS, &success);
-  if (!success) {
-    glGetShaderInfoLog(vertexShader, 512, NULL, infoLog);
-    std::cout << "ERROR::SHADER::VERTEX::COMPILATION_FAILED\n" << infoLog << std::endl;
-  }
-  // fragment shader
-  unsigned int fragmentShader = glCreateShader(GL_FRAGMENT_SHADER);
-  glShaderSource(fragmentShader, 1, &fragmentShaderSource, NULL);
-  glCompileShader(fragmentShader);
-  // check for shader compile errors
-  glGetShaderiv(fragmentShader, GL_COMPILE_STATUS, &success);
-  if (!success) {
-    glGetShaderInfoLog(fragmentShader, 512, NULL, infoLog);
-    std::cout << "ERROR::SHADER::FRAGMENT::COMPILATION_FAILED\n" << infoLog << std::endl;
+static auto addShader(const GLuint& shaderProgram, const char* pShaderText, GLenum ShaderType)
+    -> GLuint {
+  GLuint shaderObj = glCreateShader(ShaderType);
+
+  if (shaderObj == 0) {
+    std::cerr << "Error creating shader type " << ShaderType << "\n";
+    exit(EXIT_FAILURE);
   }
 
-  // link shaders
-  glAttachShader(shaderProgram, vertexShader);
-  glAttachShader(shaderProgram, fragmentShader);
+  const std::array<const GLchar*, 1> sourceCode{pShaderText};
+  const std::array<GLint, 1>         lengths{(GLint) strlen(pShaderText)};
+
+  glShaderSource(shaderObj, 1, sourceCode.data(), lengths.data());
+  glCompileShader(shaderObj);
+
+  GLint                        success{0};
+  const int                    LOG_SIZE = 1024;
+  std::array<GLchar, LOG_SIZE> InfoLog{};
+
+  glCompileShader(shaderObj);
+
+  // Check for compilation errors
+  glGetShaderiv(shaderObj, GL_COMPILE_STATUS, &success);
+  if (success == 0) {
+    glGetShaderInfoLog(shaderObj, LOG_SIZE, nullptr, InfoLog.data());
+    std::cerr << "Error compiling shader type " << ShaderType << InfoLog.data() << "\n";
+    exit(EXIT_FAILURE);
+  }
+
+  // Attach compiled shader to program
+  glAttachShader(shaderProgram, shaderObj);
+
+  return shaderObj;
+}
+
+static void compileShaders(const unsigned int& shaderProgram) {
+  GLuint vertexShader   = addShader(shaderProgram, vertexShaderSource, GL_VERTEX_SHADER);
+  GLuint fragmentShader = addShader(shaderProgram, fragmentShaderSource, GL_FRAGMENT_SHADER);
+
+  GLint                        success{0};
+  const int                    LOG_SIZE = 1024;
+  std::array<GLchar, LOG_SIZE> infoLog{};
+
   glLinkProgram(shaderProgram);
   // check for linking errors
   glGetProgramiv(shaderProgram, GL_LINK_STATUS, &success);
-  if (!success) {
-    glGetProgramInfoLog(shaderProgram, 512, NULL, infoLog);
-    std::cerr << "ERROR::SHADER::PROGRAM::LINKING_FAILED\n" << infoLog << std::endl;
+  if (success == 0) {
+    glGetProgramInfoLog(shaderProgram, LOG_SIZE, nullptr, infoLog.data());
+    std::cerr << "ERROR::SHADER::PROGRAM::LINKING_FAILED\n" << infoLog.data() << '\n';
   }
+
+  // Validate program
+  glValidateProgram(shaderProgram);
+  glGetProgramiv(shaderProgram, GL_VALIDATE_STATUS, &success);
+  if (success == 0) {
+    glGetProgramInfoLog(shaderProgram, LOG_SIZE, nullptr, infoLog.data());
+    std::cerr << "ERROR::SHADER::PROGRAM::VALIDATION_FAILED\n" << infoLog.data() << '\n';
+  }
+
+  // delete the shaders as they're linked into our program now and no longer
+  // necessary
   glDeleteShader(vertexShader);
   glDeleteShader(fragmentShader);
 }
