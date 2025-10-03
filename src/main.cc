@@ -5,24 +5,13 @@
 #include <cstring>
 #include <iostream>
 
+#include "util.hpp"
+
 // settings
 const unsigned int SCREEN_WIDTH  = 800;
 const unsigned int SCREEN_HEIGHT = 600;
 const int          SCREEN_X_POS  = 0;
 const int          SCREEN_Y_POS  = 0;
-
-const char* const vertexShaderSource   = "#version 330 core\n"
-                                         "layout (location = 0) in vec3 aPos;\n"
-                                         "void main()\n"
-                                         "{\n"
-                                         "   gl_Position = vec4(aPos.x, aPos.y, aPos.z, 1.0);\n"
-                                         "}\0";
-const char* const fragmentShaderSource = "#version 330 core\n"
-                                         "out vec4 FragColor;\n"
-                                         "void main()\n"
-                                         "{\n"
-                                         "   FragColor = vec4(1.0f, 0.5f, 0.2f, 1.0f);\n"
-                                         "}\n\0";
 
 // callback function declarations
 void framebuffer_size_callback(GLFWwindow* window, int width, int height);
@@ -34,11 +23,15 @@ static void render(const unsigned int& shaderProgram, unsigned int& VAO) {
 
   // draw our first triangle
   glUseProgram(shaderProgram);
+
   // seeing as we only have a single VAO there's no need to bind it
   // every time, but we'll do so to keep things a bit more organized
   glBindVertexArray(VAO);
   glDrawArrays(GL_TRIANGLES, 0, 3);
   // glBindVertexArray(0); // no need to unbind it every time
+
+  // uncomment this call to draw in wireframe polygons.
+  //   glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
 }
 
 static void createVertexBuffer(unsigned int& VBO, unsigned int& VAO) {
@@ -73,13 +66,10 @@ static void createVertexBuffer(unsigned int& VBO, unsigned int& VAO) {
   // call to glBindVertexArray anyways so we generally don't unbind VAOs (nor
   // VBOs) when it's not directly necessary.
   glBindVertexArray(0);
-
-  // uncomment this call to draw in wireframe polygons.
-  // glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
 }
 
 static auto addShader(const GLuint& shaderProgram, const char* pShaderText, GLenum ShaderType)
-    -> GLuint {
+    -> void {
   GLuint shaderObj = glCreateShader(ShaderType);
 
   if (shaderObj == 0) {
@@ -110,12 +100,29 @@ static auto addShader(const GLuint& shaderProgram, const char* pShaderText, GLen
   // Attach compiled shader to program
   glAttachShader(shaderProgram, shaderObj);
 
-  return shaderObj;
+  // Delete shader as it's now linked into our program
+  glDeleteShader(shaderObj);
 }
 
 static void compileShaders(const unsigned int& shaderProgram) {
-  GLuint vertexShader   = addShader(shaderProgram, vertexShaderSource, GL_VERTEX_SHADER);
-  GLuint fragmentShader = addShader(shaderProgram, fragmentShaderSource, GL_FRAGMENT_SHADER);
+  const char* vertShadFile = "shaders/vertex_shader.glsl";
+  const char* fragShadFile = "shaders/fragment_shader.glsl";
+
+  try {
+    const std::string vertShadSrc = util::file_to_string(vertShadFile);
+    addShader(shaderProgram, vertShadSrc.c_str(), GL_VERTEX_SHADER);
+  } catch (...) {
+    std::cerr << "Unable to read: " << vertShadFile << "\n";
+    exit(EXIT_FAILURE);
+  }
+
+  try {
+    const std::string fragShadSrc = util::file_to_string(fragShadFile);
+    addShader(shaderProgram, fragShadSrc.c_str(), GL_FRAGMENT_SHADER);
+  } catch (...) {
+    std::cerr << "Unable to read: " << fragShadFile << "\n";
+    exit(EXIT_FAILURE);
+  }
 
   GLint                        success{0};
   const int                    LOG_SIZE = 1024;
@@ -136,11 +143,6 @@ static void compileShaders(const unsigned int& shaderProgram) {
     glGetProgramInfoLog(shaderProgram, LOG_SIZE, nullptr, infoLog.data());
     std::cerr << "ERROR::SHADER::PROGRAM::VALIDATION_FAILED\n" << infoLog.data() << '\n';
   }
-
-  // delete the shaders as they're linked into our program now and no longer
-  // necessary
-  glDeleteShader(vertexShader);
-  glDeleteShader(fragmentShader);
 }
 
 auto main() -> int {
@@ -188,35 +190,28 @@ auto main() -> int {
   createVertexBuffer(VBO, VAO);
 
   // render loop
-  // -----------
   while (glfwWindowShouldClose(window) == 0) {
-    // input
-    // -----
     processInput(window);
 
-    // render
     render(shaderProgram, VAO);
 
-    // glfw: swap buffers and poll IO events (keys pressed/released, mouse moved
+    // glfw: swap buffers and poll IO events (keys pressed/released, mouse moved)
     glfwSwapBuffers(window);
     glfwPollEvents();
   }
 
   // optional: de-allocate all resources once they've outlived their purpose:
-  // ------------------------------------------------------------------------
   glDeleteVertexArrays(1, &VAO);
   glDeleteBuffers(1, &VBO);
   glDeleteProgram(shaderProgram);
 
   // glfw: terminate, clearing all previously allocated GLFW resources.
-  // ------------------------------------------------------------------
   glfwTerminate();
 
   return EXIT_SUCCESS;
 }
 
-// process all input: query GLFW whether relevant keys are pressed/released this frame and react
-// accordingly
+// process all input: query GLFW for keys pressed/released and react accordingly
 void processInput(GLFWwindow* window) {
   if (glfwGetKey(window, GLFW_KEY_ESCAPE) == GLFW_PRESS) {
     glfwSetWindowShouldClose(window, 1);
