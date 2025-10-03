@@ -10,8 +10,3 @@ CompileFlags:
 Index:
   Background: Build
 
-Diagnostics:
-  ClangTidy:
-    Add: ['clang-diagnostic-*', 'clang-analyzer-*', 'modernize-*', 'performance-*', 'readability-*', bugprone-*, 'cppcoreguidelines-*', 'cert-*']
-  UnusedIncludes: Strict
-

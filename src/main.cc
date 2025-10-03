@@ -18,6 +18,7 @@ void framebuffer_size_callback(GLFWwindow* window, int width, int height);
 void processInput(GLFWwindow* window);
 
 static void render(const unsigned int& shaderProgram, unsigned int& VAO) {
+  // NOLINTNEXTLINE(cppcoreguidelines-avoid-magic-numbers,readability-magic-numbers)
   glClearColor(0.2F, 0.3F, 0.3F, 1.0F);
   glClear(GL_COLOR_BUFFER_BIT);
 
@@ -34,13 +35,18 @@ static void render(const unsigned int& shaderProgram, unsigned int& VAO) {
   //   glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
 }
 
-static void createVertexBuffer(unsigned int& VBO, unsigned int& VAO) {
+static void createVertexBuffer(unsigned int& VBO, unsigned int& VAO) { // NOLINT
   // set up vertex data (and buffer(s)) and configure vertex attributes
-  const unsigned int             numVertices = 9;
-  std::array<float, numVertices> vertices    = {
-      -0.5F, -0.5F, 0.0F, // left
-      0.5F,  -0.5F, 0.0F, // right
-      0.0F,  0.5F,  0.0F  // top
+  const unsigned int numVertices = 9;
+  // NOLINTBEGIN(*-magic-numbers)
+  std::array<float, numVertices> vertices = {
+      -0.5F, -0.5F,
+      0.0F, // left
+      0.5F,  -0.5F,
+      0.0F, // right
+      0.0F,  0.5F,
+      0.0F // top
+           // NOLINTEND(*-magic-numbers)
   };
 
   // unsigned int VBO, VAO;
@@ -53,7 +59,7 @@ static void createVertexBuffer(unsigned int& VBO, unsigned int& VAO) {
   glBindBuffer(GL_ARRAY_BUFFER, VBO);
   glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices.data(), GL_STATIC_DRAW);
 
-  glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), (void*) 0);
+  glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), (void*) nullptr);
   glEnableVertexAttribArray(0);
 
   // note that this is allowed, the call to glVertexAttribPointer registered VBO

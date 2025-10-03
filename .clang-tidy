@@ -1,7 +1,18 @@
-Checks:          'clang-diagnostic-*,clang-analyzer-*,cppcoreguidelines-*,modernize-*,-modernize-use-trailing-return-type'
-WarningsAsErrors: true
-AnalyzeTemporaryDtors: false
-FormatStyle: llvm
-CheckOptions:
-  - key:             cppcoreguidelines-avoid-magic-numbers.IgnoredFloatValues
-    value:           '0.3'
+Checks:          '-*, clang-diagnostic-*,clang-analyzer-*, cppcoreguidelines-*, modernize-*, performance-*, readability-*, bugprone-*, cert-*'
+WarningsAsErrors: 'true'
+HeaderFileExtensions:
+  - ''
+  - h
+  - hh
+  - hpp
+  - hxx
+ImplementationFileExtensions:
+  - c
+  - cc
+  - cpp
+  - cxx
+HeaderFilterRegex: ''
+ExcludeHeaderFilterRegex: ''
+FormatStyle:     llvm
+SystemHeaders:   false
+CheckOptions:    {}

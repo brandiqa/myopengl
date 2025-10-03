@@ -1,0 +1,6 @@
+{
+    "yaml.schemas": {
+        "https://www.schemastore.org/clang-tidy.json": "file:///c%3A/msys64/home/Mike/projects/graphics/myopengl/.clang-tidy",
+        "https://www.schemastore.org/clangd.json": "file:///c%3A/msys64/home/Mike/projects/graphics/myopengl/.clangd"
+    }
+}
