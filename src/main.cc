@@ -42,9 +42,9 @@ static void render(const unsigned int& shaderProgram, unsigned int& VAO) {
 
 static void createVertexBuffer(BufferObject& buffObj) {
   // set up vertex data (and buffer(s)) and configure vertex attributes
-  const unsigned int numVertices = 9;
+  const unsigned int VERT_COUNT = 9;
   // NOLINTBEGIN(*-magic-numbers)
-  std::array<float, numVertices> vertices = {
+  std::array<float, VERT_COUNT> vertices = {
       -0.5F, -0.5F,
       0.0F, // left
       0.5F,  -0.5F,
