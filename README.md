@@ -71,6 +71,32 @@ While installing the `clangd` extension, you will be prompted to download a bina
     "cmake.generator": "Ninja",
     "cmake.buildDirectory": "${workspaceFolder}/build/${buildType}",
     "cmake.options.statusBarVisibility": "visible",
+    "cmake.debugConfig": {
+        "name": "CMake Debug",
+        "type": "cppdbg",
+        "request": "launch",
+        "program": "${command:cmake.launchTargetPath}",
+        "args": [],
+        "stopAtEntry": false,
+        "cwd": "${command:cmake.launchTargetDirectory}",
+        "environment": [
+            {
+                "name": "PATH",
+                "value": "${env:PATH}:${command:cmake.getLaunchTargetDirectory}"
+            },
+        ],
+        "externalConsole": true,
+        "MIMode": "gdb",
+        "miDebuggerPath": "C:\\msys64\\ucrt64\\bin\\gdb.exe",
+        "setupCommands": [
+            {
+                "description": "Enable pretty-printing for gdb",
+                "text": "-enable-pretty-printing",
+                "ignoreFailures": true
+            }
+        ],
+        "preLaunchTask": "CMake: build"
+    },
     // Clang settings
     "clangd.path": "C:\\msys64\\ucrt64\\bin\\clangd.exe",
     "clangd.arguments": [
@@ -118,7 +144,7 @@ While installing the `clangd` extension, you will be prompted to download a bina
 
 You may need to run `clangd: Restart Language Server` command to resolve any syntax issue you may come across.
 
-After completing the setup, you can now configure, build and run the project using buttons located on the bottom status bar. Please note running debug via cmake shortcut is broken. Use `Ctrl + Shift + D` instead.
+After completing the setup, you can now configure, build and run the project using buttons located on the bottom status bar. You can also run debug via the CMake toolbar or using the shortcut `Ctrl + Shift + D`.
 
 
 ## License
